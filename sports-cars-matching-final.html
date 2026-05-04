@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sports Cars Worth Driving — Match the Spec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --asphalt: #1c1c1e;
+    --concrete: #2e2e30;
+    --titanium: #3a3a3c;
+    --steel: #48484a;
+    --smoke: #8e8e93;
+    --mist: #aeaeb2;
+    --cloud: #d1d1d6;
+    --cream: #f2f0eb;
+    --miata-red: #8c2b2b;
+    --miata-red-lt: #b84040;
+    --gr86-slate: #2d3a4a;
+    --gr86-slate-lt: #4a6070;
+    --z-bronze: #5c4a28;
+    --z-bronze-lt: #9a7a3a;
+  }
+
+  html, body {
+    min-height: 100vh;
+    background: #141416;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    font-family: 'Inter', sans-serif;
+    color: var(--cream);
+  }
+
+  .page-wrap {
+    width: 100%;
+    max-width: 760px;
+  }
+
+  .game-wrap {
+    background: var(--asphalt);
+    border: 1px solid var(--titanium);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .game-hdr {
+    background: var(--concrete);
+    border-bottom: 1px solid var(--steel);
+    padding: 1.5rem 1.75rem 1.25rem;
+  }
+
+  .hdr-eye {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .18em;
+    color: var(--smoke);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .hdr-title {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--cream);
+    letter-spacing: .02em;
+  }
+
+  .hdr-sub {
+    font-size: 13px;
+    color: var(--smoke);
+    margin-top: 4px;
+    font-weight: 300;
+    font-style: italic;
+  }
+
+  .rule {
+    height: 1px;
+    background: var(--steel);
+    opacity: .4;
+    margin: 12px 0 0;
+  }
+
+  .game-body {
+    padding: 1.5rem 1.75rem;
+  }
+
+  .instruction {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--smoke);
+    text-align: center;
+    margin-bottom: 1.25rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .cards-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 60px;
+    padding: 12px;
+    background: #161618;
+    border: 1px dashed var(--titanium);
+    border-radius: 2px;
+    margin-bottom: 1.25rem;
+  }
+
+  .card {
+    background: var(--concrete);
+    border: 1px solid var(--steel);
+    border-radius: 2px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--mist);
+    cursor: grab;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+    max-width: 220px;
+    transition: border-color .15s, opacity .15s;
+    user-select: none;
+  }
+
+  .card:hover { border-color: var(--mist); }
+  .card.dragging { opacity: .3; cursor: grabbing; }
+  .card.correct { cursor: default; }
+  .card.wrong { animation: shk .3s ease; }
+
+  @keyframes shk {
+    0%, 100% { transform: translateX(0); }
+    25%  { transform: translateX(-6px); }
+    75%  { transform: translateX(6px); }
+  }
+
+  .drop-zones {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .drop-zone {
+    border: 1px solid var(--titanium);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .zone-hdr {
+    padding: 12px 12px 10px;
+    border-bottom: 1px solid var(--titanium);
+    text-align: center;
+  }
+
+  .zone-init {
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    font-weight: 500;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .zone-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .08em;
+    color: var(--smoke);
+    display: block;
+    text-transform: uppercase;
+  }
+
+  .zone-body {
+    min-height: 120px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: #161618;
+    transition: background .15s;
+  }
+
+  .zone-body.over {
+    background: #1e1e20;
+    outline: 1px dashed var(--smoke);
+    outline-offset: -4px;
+  }
+
+  .result-msg {
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    min-height: 20px;
+    margin-top: 12px;
+    letter-spacing: .06em;
+  }
+
+  .score-row {
+    padding: .9rem 1.75rem;
+    background: #161618;
+    border-top: 1px solid var(--titanium);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .score-lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .14em;
+    color: var(--smoke);
+    text-transform: uppercase;
+  }
+
+  .score-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--cream);
+  }
+
+  .reset-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: .14em;
+    background: none;
+    border: 1px solid var(--titanium);
+    color: var(--smoke);
+    padding: 7px 16px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: border-color .15s, color .15s;
+    text-transform: uppercase;
+  }
+
+  .reset-btn:hover { border-color: var(--mist); color: var(--mist); }
+
+  .page-footer {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .12em;
+    color: #2e2e30;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 560px) {
+    .drop-zones { grid-template-columns: 1fr; }
+    .game-body, .game-hdr, .score-row { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .card { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+  <div class="game-wrap">
+
+    <div class="game-hdr">
+      <div class="hdr-eye">Knowledge check</div>
+      <h1 class="hdr-title">Sports cars worth driving &mdash; match the spec</h1>
+      <p class="hdr-sub">Some cards are intentionally ambiguous. Place each where it fits most precisely.</p>
+      <div class="rule"></div>
+    </div>
+
+    <div class="game-body">
+      <p class="instruction">Drag each card to the correct car &mdash; 9 cards total</p>
+
+      <div class="cards-pool" id="pool"></div>
+
+      <div class="drop-zones">
+
+        <div class="drop-zone">
+          <div class="zone-hdr" style="background:#1e1010;">
+            <span class="zone-init" style="color:var(--miata-red-lt)">MX-5</span>
+            <span class="zone-name">Mazda Miata</span>
+          </div>
+          <div class="zone-body" id="zone-miata" data-zone="miata"></div>
+        </div>
+
+        <div class="drop-zone">
+          <div class="zone-hdr" style="background:#0e141c;">
+            <span class="zone-init" style="color:var(--gr86-slate-lt)">GR86</span>
+            <span class="zone-name">Toyota GR86</span>
+          </div>
+          <div class="zone-body" id="zone-gr86" data-zone="gr86"></div>
+        </div>
+
+        <div class="drop-zone">
+          <div class="zone-hdr" style="background:#1a1408;">
+            <span class="zone-init" style="color:var(--z-bronze-lt)">Z</span>
+            <span class="zone-name">Nissan Z</span>
+          </div>
+          <div class="zone-body" id="zone-z" data-zone="z"></div>
+        </div>
+
+      </div>
+
+      <div class="result-msg" id="msg"></div>
+    </div>
+
+    <div class="score-row">
+      <span class="score-lbl">Score</span>
+      <span class="score-val" id="scoreVal">0 / 9</span>
+      <button class="reset-btn" onclick="resetGame()">Reset &#8634;</button>
+    </div>
+
+  </div>
+  <p class="page-footer">Sports cars worth driving &mdash; knowledge check &mdash; 2024&ndash;25</p>
+</div>
+
+<script>
+  const CARDS = [
+    {
+      id: 'c1',
+      text: 'Lightest car in this group — under 2,400 lbs',
+      answer: 'miata',
+      note: 'The Miata weighs 2,341 lbs. The GR86 is 481 lbs heavier; the Z is nearly 1,200 lbs heavier.'
+    },
+    {
+      id: 'c2',
+      text: 'Naturally aspirated flat-four boxer engine — low center of gravity by design',
+      answer: 'gr86',
+      note: 'The GR86 uses a horizontally opposed boxer H-4. The Miata uses a conventional inline-four; the Z uses a twin-turbo V6.'
+    },
+    {
+      id: 'c3',
+      text: '350 lb-ft of torque available from 1,600 rpm',
+      answer: 'z',
+      note: "The Z's twin-turbo V6 produces broad, low-RPM torque. The Miata peaks at 151 lb-ft; the GR86 at 184 lb-ft — both much higher in the rev range."
+    },
+    {
+      id: 'c4',
+      text: 'Torsen limited-slip differential included as standard equipment',
+      answer: 'gr86',
+      note: 'The GR86 includes a Torsen LSD from the factory. The Miata offers sport suspension on the Club trim but no standard LSD. The Z has an open diff on the Sport trim.'
+    },
+    {
+      id: 'c5',
+      text: 'Soft top presents a rollover safety consideration for regular track use',
+      answer: 'miata',
+      note: "The Miata's convertible roof is a structural limitation on track. A hardtop or aftermarket roll bar is commonly added by track drivers. The GR86 and Z are fixed-roof coupes."
+    },
+    {
+      id: 'c6',
+      text: 'Naturally aspirated engine — does not overheat under sustained hard track use',
+      answer: 'gr86',
+      note: 'Both the Miata and GR86 are naturally aspirated, but this card fits the GR86 most precisely — it is the stronger track car of the two, and its thermal behavior under sustained load is a known advantage over the turbocharged Z.'
+    },
+    {
+      id: 'c7',
+      text: 'Brake and coolant temperature management is essential before regular track days',
+      answer: 'z',
+      note: 'At 3,536 lbs with a twin-turbo engine, the Z generates significantly more heat under track conditions than either lighter alternative. Pad, fluid, and oil upgrades are not optional.'
+    },
+    {
+      id: 'c8',
+      text: '7,500 rpm redline — engine reward comes from commitment, not low-end grunt',
+      answer: 'miata',
+      note: "The Miata's 2.0L inline-four revs to 7,500 rpm and peaks at 7,000. Both the Miata and GR86 are high-revving NA engines, but the Miata's 151 lb-ft peak makes it more dependent on revs than the GR86's 184 lb-ft."
+    },
+    {
+      id: 'c9',
+      text: 'Most power in this group, but slowest through tight technical circuits',
+      answer: 'z',
+      note: "The Z's 400 hp is decisive on fast tracks with long straights. Its 3,536 lb weight works against it in direction changes — the Miata and GR86 are typically faster on tight, technical layouts."
+    }
+  ];
+
+  let dragId = null;
+  let correct = 0;
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function colorFor(zone) {
+    if (zone === 'miata') return { border: 'var(--miata-red)', text: 'var(--miata-red-lt)', bg: '#2a1010' };
+    if (zone === 'gr86')  return { border: 'var(--gr86-slate-lt)', text: 'var(--gr86-slate-lt)', bg: '#0e141c' };
+    return { border: 'var(--z-bronze)', text: 'var(--z-bronze-lt)', bg: '#1a1408' };
+  }
+
+  function makeCard(card) {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.id = card.id;
+    el.textContent = card.text;
+    el.draggable = true;
+    el.addEventListener('dragstart', e => {
+      dragId = card.id;
+      setTimeout(() => el.classList.add('dragging'), 0);
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    el.addEventListener('dragend', () => el.classList.remove('dragging'));
+    return el;
+  }
+
+  function setupZones() {
+    document.querySelectorAll('.zone-body').forEach(zone => {
+      zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('over');
+        if (!dragId) return;
+        const card = CARDS.find(c => c.id === dragId);
+        const el = document.getElementById(dragId);
+        if (!el || el.classList.contains('correct')) return;
+        const msg = document.getElementById('msg');
+        if (card.answer === zone.dataset.zone) {
+          zone.appendChild(el);
+          el.classList.add('correct');
+          el.draggable = false;
+          const col = colorFor(card.answer);
+          el.style.borderColor = col.border;
+          el.style.background = col.bg;
+          el.style.color = col.text;
+          el.title = card.note;
+          correct++;
+          document.getElementById('scoreVal').textContent = correct + ' / 9';
+          msg.style.color = 'var(--gr86-slate-lt)';
+          msg.textContent = correct === 9 ? 'All matched. Well driven.' : '';
+        } else {
+          el.classList.add('wrong');
+          setTimeout(() => el.classList.remove('wrong'), 400);
+          msg.style.color = 'var(--miata-red-lt)';
+          msg.textContent = 'Incorrect — consider more carefully.';
+          setTimeout(() => { if (correct < 9) msg.textContent = ''; }, 2200);
+        }
+        dragId = null;
+      });
+    });
+  }
+
+  function resetGame() {
+    correct = 0;
+    dragId = null;
+    document.getElementById('scoreVal').textContent = '0 / 9';
+    document.getElementById('msg').textContent = '';
+    ['miata', 'gr86', 'z'].forEach(z => {
+      document.getElementById('zone-' + z).innerHTML = '';
+    });
+    const pool = document.getElementById('pool');
+    pool.innerHTML = '';
+    shuffle(CARDS).forEach(card => pool.appendChild(makeCard(card)));
+  }
+
+  resetGame();
+  setupZones();
+</script>
+</body>
+</html>
