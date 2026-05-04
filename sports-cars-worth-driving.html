@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sports Cars Worth Driving</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --asphalt: #1c1c1e;
+    --concrete: #2e2e30;
+    --titanium: #3a3a3c;
+    --steel: #48484a;
+    --smoke: #8e8e93;
+    --mist: #aeaeb2;
+    --cloud: #d1d1d6;
+    --cream: #f2f0eb;
+    --miata-red: #8c2b2b;
+    --miata-red-lt: #b84040;
+    --gr86-slate: #2d3a4a;
+    --gr86-slate-lt: #4a6070;
+    --z-bronze: #5c4a28;
+    --z-bronze-lt: #9a7a3a;
+  }
+
+  html, body {
+    min-height: 100vh;
+    background: #141416;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    font-family: 'Inter', sans-serif;
+    color: var(--cream);
+  }
+
+  .page-wrap {
+    width: 100%;
+    max-width: 760px;
+  }
+
+  .wrap {
+    background: var(--asphalt);
+    border: 1px solid var(--titanium);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .hdr {
+    background: var(--concrete);
+    border-bottom: 1px solid var(--steel);
+    padding: 1.5rem 1.75rem 1.25rem;
+  }
+
+  .hdr-eye {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .18em;
+    color: var(--smoke);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .hdr-title {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--cream);
+    letter-spacing: .02em;
+  }
+
+  .hdr-sub {
+    font-size: 13px;
+    color: var(--smoke);
+    margin-top: 4px;
+    font-weight: 300;
+    font-style: italic;
+  }
+
+  .rule {
+    height: 1px;
+    background: var(--steel);
+    opacity: .4;
+    margin: 12px 0 0;
+  }
+
+  .tab-bar {
+    display: flex;
+    background: #161618;
+    border-bottom: 1px solid var(--titanium);
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 16px 8px 13px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    color: var(--smoke);
+    cursor: pointer;
+    transition: color .2s, border-color .2s, background .2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tab-btn:hover { color: var(--cloud); background: #1e1e20; }
+  .tab-btn.active { color: var(--cream); background: #1e1e20; }
+  .tab-btn.active .tab-maker { color: var(--mist); }
+
+  .tab-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .tab-model { font-size: 12px; font-weight: 500; letter-spacing: .05em; }
+
+  .tab-maker {
+    font-size: 10px;
+    color: var(--smoke);
+    font-weight: 300;
+    letter-spacing: .04em;
+  }
+
+  .panel { display: none; }
+  .panel.active {
+    display: block;
+    animation: fadeUp .25s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel-hero {
+    padding: 1.5rem 1.75rem 1.25rem;
+    border-bottom: 1px solid var(--titanium);
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+
+  .car-badge {
+    width: 56px;
+    height: 56px;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    flex-shrink: 0;
+    letter-spacing: .04em;
+  }
+
+  .hero-text h2 {
+    font-size: 17px;
+    font-weight: 500;
+    margin: 0 0 3px;
+    letter-spacing: .02em;
+  }
+
+  .hero-sub {
+    font-size: 12px;
+    color: var(--smoke);
+    margin-bottom: 8px;
+    font-weight: 300;
+  }
+
+  .hero-desc {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--mist);
+  }
+
+  .spec-grid {
+    padding: 1.25rem 1.75rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .spec-card {
+    background: var(--concrete);
+    border-radius: 2px;
+    padding: 11px 14px;
+  }
+
+  .spec-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: .16em;
+    color: var(--smoke);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+  }
+
+  .spec-value {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--cream);
+    line-height: 1;
+  }
+
+  .spec-unit {
+    font-size: 10px;
+    color: var(--smoke);
+    margin-top: 3px;
+    font-weight: 300;
+  }
+
+  .bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 5px;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 3px;
+    background: var(--titanium);
+    border-radius: 99px;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 99px;
+  }
+
+  .trait-list {
+    padding: 0 1.75rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .trait {
+    border-left: 2px solid var(--steel);
+    padding: 10px 14px;
+    background: #161618;
+    border-radius: 0;
+  }
+
+  .trait-lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: .16em;
+    color: var(--smoke);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+
+  .trait-txt {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--mist);
+  }
+
+  .track-block {
+    margin: 0 1.75rem 1.25rem;
+    border: 1px solid var(--titanium);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .track-hdr {
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--titanium);
+  }
+
+  .track-hdr-lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .track-rating {
+    display: flex;
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .pip {
+    width: 11px;
+    height: 11px;
+    border-radius: 1px;
+  }
+
+  .pip-off { opacity: .2; }
+
+  .track-body { padding: 12px 14px; background: #161618; }
+
+  .track-txt {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--mist);
+  }
+
+  .panel-foot {
+    border-top: 1px solid var(--titanium);
+    padding: 1rem 1.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .foot-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--smoke);
+  }
+
+  .explore-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: .12em;
+    background: none;
+    padding: 7px 16px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background .15s, color .15s;
+    white-space: nowrap;
+    text-decoration: none;
+    display: inline-block;
+    text-transform: uppercase;
+  }
+
+  .prog-row {
+    padding: .85rem 1.75rem;
+    background: #161618;
+    border-top: 1px solid var(--titanium);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .prog-lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: .14em;
+    color: var(--steel);
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+
+  .prog-track {
+    flex: 1;
+    height: 2px;
+    background: var(--titanium);
+    border-radius: 99px;
+  }
+
+  .prog-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width .5s ease;
+  }
+
+  .prog-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--smoke);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  .page-footer {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .12em;
+    color: #2e2e30;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 540px) {
+    .spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .panel-hero { flex-direction: column; }
+    .hdr, .panel-hero, .spec-grid, .trait-list, .track-block, .panel-foot, .prog-row {
+      padding-left: 1.25rem;
+      padding-right: 1.25rem;
+    }
+    .track-block { margin-left: 1.25rem; margin-right: 1.25rem; }
+    .tab-maker { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+  <div class="wrap">
+
+    <div class="hdr">
+      <div class="hdr-eye">2024–25 model year &nbsp;·&nbsp; base specification &nbsp;·&nbsp; rear-wheel drive</div>
+      <h1 class="hdr-title">Sports cars worth driving</h1>
+      <p class="hdr-sub">Three takes on the same idea &mdash; at very different prices</p>
+      <div class="rule"></div>
+    </div>
+
+    <div class="tab-bar" role="tablist" aria-label="Select a car">
+      <button class="tab-btn active" data-tab="0" id="tab-0" role="tab" aria-selected="true" aria-controls="p0" onclick="carTab(0)">
+        <span class="tab-dot" style="background:var(--miata-red)"></span>
+        <span class="tab-model">MX-5 Miata</span>
+        <span class="tab-maker">Mazda &middot; from $28,050</span>
+      </button>
+      <button class="tab-btn" data-tab="1" id="tab-1" role="tab" aria-selected="false" aria-controls="p1" onclick="carTab(1)">
+        <span class="tab-dot" style="background:var(--gr86-slate-lt)"></span>
+        <span class="tab-model">GR86</span>
+        <span class="tab-maker">Toyota &middot; from $29,100</span>
+      </button>
+      <button class="tab-btn" data-tab="2" id="tab-2" role="tab" aria-selected="false" aria-controls="p2" onclick="carTab(2)">
+        <span class="tab-dot" style="background:var(--z-bronze-lt)"></span>
+        <span class="tab-model">Nissan Z</span>
+        <span class="tab-maker">Nissan &middot; from $42,970</span>
+      </button>
+    </div>
+
+    <!-- Miata -->
+    <div id="p0" class="panel active" role="tabpanel" aria-labelledby="tab-0">
+      <div class="panel-hero">
+        <div class="car-badge" style="background:#2a1010;color:var(--miata-red-lt);border:1px solid var(--miata-red)">MX-5</div>
+        <div class="hero-text">
+          <h2 style="color:var(--miata-red-lt)">Mazda MX-5 Miata</h2>
+          <p class="hero-sub">Soft-top roadster &middot; Front-engine, RWD &middot; 2.0L naturally aspirated I-4</p>
+          <p class="hero-desc">The lightest car here by over 400 lbs. The Miata's argument is that weight is the enemy of feel &mdash; 181 hp in a 2,341 lb car leaves room to use the entire rev range on public roads, and demands less from brakes and tires on track than the heavier alternatives.</p>
+        </div>
+      </div>
+
+      <div class="spec-grid">
+        <div class="spec-card">
+          <div class="spec-label">Power</div>
+          <div class="spec-value" style="color:var(--miata-red-lt)">181</div>
+          <div class="spec-unit">hp @ 7,000 rpm</div>
+          <div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:45%;background:var(--miata-red)"></div></div></div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Torque</div>
+          <div class="spec-value" style="color:var(--miata-red-lt)">151</div>
+          <div class="spec-unit">lb-ft @ 4,000 rpm</div>
+          <div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:43%;background:var(--miata-red)"></div></div></div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">0 &ndash; 60 mph</div>
+          <div class="spec-value" style="color:var(--miata-red-lt)">6.4</div>
+          <div class="spec-unit">seconds (manual)</div>
+          <div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:38%;background:var(--miata-red)"></div></div></div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Curb weight</div>
+          <div class="spec-value" style="color:var(--miata-red-lt)">2,341</div>
+          <div class="spec-unit">lbs &middot; lightest here</div>
+          <div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:30%;background:var(--miata-red)"></div></div></div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Engine</div>
+          <div class="spec-value" style="font-size:14px;color:var(--miata-red-lt)">2.0L I-4 NA</div>
+          <div class="spec-unit">7,500 rpm redline</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Base price</div>
+          <div class="spec-value" style="font-size:15px;color:var(--miata-red-lt)">$28,050</div>
+          <div class="spec-unit">Sport trim, 6-spd manual</div>
+        </div>
+      </div>
+
+      <div class="trait-list">
+        <div class="trait" style="border-left-color:var(--miata-red)">
+          <div class="trait-lbl" style="color:var(--miata-red-lt)">The case for it</div>
+          <p class="trait-txt">50/50 weight distribution, a 90.9-inch wheelbase, and sub-2,400 lb curb weight produce a car that changes direction with minimal delay. Steering feel is the best in this group. The engine rewards commitment &mdash; it wants to be revved rather than relied on for low-end torque.</p>
+        </div>
+        <div class="trait" style="border-left-color:var(--miata-red)">
+          <div class="trait-lbl" style="color:var(--miata-red-lt)">The honest tradeoffs</div>
+          <p class="trait-txt">Two seats only. Trunk holds 4.6 cubic feet. On the highway it runs out of effortless pace earlier than the other two &mdash; it's most at home below 80 mph where chassis and engine are in their element.</p>
+        </div>
+      </div>
+
+      <div class="track-block">
+        <div class="track-hdr" style="background:#1e1010;">
+          <span class="track-hdr-lbl" style="color:var(--miata-red-lt)">Track suitability</span>
+          <div class="track-rating">
+            <div class="pip" style="background:var(--miata-red-lt)"></div>
+            <div class="pip" style="background:var(--miata-red-lt)"></div>
+            <div class="pip" style="background:var(--miata-red-lt)"></div>
+            <div class="pip" style="background:var(--miata-red-lt)"></div>
+            <div class="pip pip-off" style="background:var(--miata-red-lt)"></div>
+          </div>
+        </div>
+        <div class="track-body">
+          <p class="track-txt">The Miata is one of the most trackable cars at any price. Its light weight means brakes and tires last longer than they would on the GR86 or Z &mdash; a real cost consideration if you're running track days regularly. The Club trim adds Bilstein dampers and a front strut tower brace from the factory, which meaningfully improves high-speed composure. The soft top is a liability in a rollover, so a hardtop or roll bar is worth considering for serious track use. The main limitation is straightforward: on long, fast tracks the power deficit becomes apparent. On technical, tight circuits it's often faster than cars with twice the horsepower.</p>
+        </div>
+      </div>
+
+      <div class="panel-foot">
+        <span class="foot-note">26 city / 35 hwy mpg &middot; 6-spd manual std</span>
+        <a class="explore-btn" href="https://en.wikipedia.org/wiki/Mazda_MX-5" target="_blank" rel="noopener"
+           style="border:1px solid var(--miata-red);color:var(--miata-red-lt);"
+           onmouseover="this.style.background='var(--miata-red)';this.style.color='var(--cream)'"
+           onmouseout="this.style.background='none';this.style.color='var(--miata-red-lt)'">
+          Read more &rarr;
+        </a>
+      </div>
+    </div>
+
+    <!-- GR86 -->
+    <div id="p1" class="panel" role="tabpanel" aria-labelledby="tab-1">
+      <div class="panel-hero">
+        <div class="car-badge" style="background:#0e141c;color:var(--gr86-slate-lt);border:1px solid var(--gr86-slate-lt)">GR86</div>
+        <div class="hero-text">
+          <h2 style="color:var(--gr86-slate-lt)">Toyota GR86</h2>
+          <p class="hero-sub">Fixed-roof coupe &middot; Front-engine, RWD &middot; 2.4L naturally aspirated boxer H-4</p>
+          <p class="hero-desc">The middle ground &mdash; more power and body rigidity than the Miata, more driver involvement than the Z. Co-developed with Subaru (sold as the BRZ), it uses a flat-four boxer engine for a low center of gravity without forced induction or the complexity that comes with it.</p>
+        </div>
+      </div>
+
+      <div class="spec-grid">
+        <div class="spec-card">
+          <div class="spec-label">Power</div>
+          <div class="spec-value" style="color:var(--gr86-slate-lt)">228</div>
+          <div class="spec-unit">hp @ 7,000 rpm</div>
+          <div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:57%;background:var(--gr86-slate)"></div></div></div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Torque</div>
+          <div class="spec-value" style="color:var(--gr86-slate-lt)">184</div>
+          <div class="spec-unit">lb-ft @ 3,700 rpm</div>
+          <div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:52%;background:var(--gr86-slate)"></div></div></div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">0 &ndash; 60 mph</div>
+          <div class="spec-value" style="color:var(--gr86-slate-lt)">6.1</div>
+          <div class="spec-unit">seconds (manual)</div>
+          <div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:45%;background:var(--gr86-slate)"></div></div></div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Curb weight</div>
+          <div class="spec-value" style="color:var(--gr86-slate-lt)">2,822</div>
+          <div class="spec-unit">lbs (manual)</div>
+          <div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:50%;background:var(--gr86-slate)"></div></div></div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Engine</div>
+          <div class="spec-value" style="font-size:14px;color:var(--gr86-slate-lt)">2.4L H-4 NA</div>
+          <div class="spec-unit">boxer &middot; Torsen LSD std</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Base price</div>
+          <div class="spec-value" style="font-size:15px;color:var(--gr86-slate-lt)">$29,100</div>
+          <div class="spec-unit">GR86 coupe, 6-spd manual</div>
+        </div>
+      </div>
+
+      <div class="trait-list">
+        <div class="trait" style="border-left-color:var(--gr86-slate-lt)">
+          <div class="trait-lbl" style="color:var(--gr86-slate-lt)">The case for it</div>
+          <p class="trait-txt">A fixed roof and standard Torsen limited-slip differential make it the most track-ready car at this price point from the factory. The boxer engine sits low, keeping the center of gravity close to the Miata's despite the weight penalty. It outsells the Miata in the US because it works better as a daily driver.</p>
+        </div>
+        <div class="trait" style="border-left-color:var(--gr86-slate-lt)">
+          <div class="trait-lbl" style="color:var(--gr86-slate-lt)">GR86 vs BRZ</div>
+          <p class="trait-txt">Toyota tunes for a looser, more adjustable rear end &mdash; better for drivers who use oversteer as a tool. Subaru tunes the BRZ for more front grip and stability. Both share the same engine, platform, and Gunma assembly plant. Tire choice has more practical effect than the factory tuning gap.</p>
+        </div>
+      </div>
+
+      <div class="track-block">
+        <div class="track-hdr" style="background:#0e1420;">
+          <span class="track-hdr-lbl" style="color:var(--gr86-slate-lt)">Track suitability</span>
+          <div class="track-rating">
+            <div class="pip" style="background:var(--gr86-slate-lt)"></div>
+            <div class="pip" style="background:var(--gr86-slate-lt)"></div>
+            <div class="pip" style="background:var(--gr86-slate-lt)"></div>
+            <div class="pip" style="background:var(--gr86-slate-lt)"></div>
+            <div class="pip" style="background:var(--gr86-slate-lt)"></div>
+          </div>
+        </div>
+        <div class="track-body">
+          <p class="track-txt">The strongest track car of the three in stock form. A rigid unibody, standard limited-slip differential, and a naturally aspirated engine that doesn't overheat under sustained hard use make it well-suited to regular track days without modification. The 2024 TRUENO Edition's optional Performance Package &mdash; Sachs dampers and Brembo brakes &mdash; is a credible factory track setup. Brake fade on the base car is the first issue most drivers encounter; an upgrade to better pads and fluid is the standard first modification. The fixed roof also adds structural rigidity over the Miata, which translates directly to more consistent chassis behavior at the limit.</p>
+        </div>
+      </div>
+
+      <div class="panel-foot">
+        <span class="foot-note">21 city / 31 hwy mpg &middot; 6-spd manual std</span>
+        <a class="explore-btn" href="https://en.wikipedia.org/wiki/Toyota_GR86" target="_blank" rel="noopener"
+           style="border:1px solid var(--gr86-slate);color:var(--gr86-slate-lt);"
+           onmouseover="this.style.background='var(--gr86-slate)';this.style.color='var(--cream)'"
+           onmouseout="this.style.background='none';this.style.color='var(--gr86-slate-lt)'">
+          Read more &rarr;
+        </a>
+      </div>
+    </div>
+
+    <!-- Nissan Z -->
+    <div id="p2" class="panel" role="tabpanel" aria-labelledby="tab-2">
+      <div class="panel-hero">
+        <div class="car-badge" style="background:#1a1408;color:var(--z-bronze-lt);border:1px solid var(--z-bronze)">Z</div>
+        <div class="hero-text">
+          <h2 style="color:var(--z-bronze-lt)">Nissan Z</h2>
+          <p class="hero-sub">Fixed-roof coupe &middot; Front-engine, RWD &middot; 3.0L twin-turbo V6</p>
+          <p class="hero-desc">A different proposition entirely. Where the Miata and GR86 reward high-rpm commitment, the Z leads with torque &mdash; 350 lb-ft available from 1,600 rpm. It's heavier and faster in a straight line, with a character closer to a GT car than a sports car.</p>
+        </div>
+      </div>
+
+      <div class="spec-grid">
+        <div class="spec-card">
+          <div class="spec-label">Power</div>
+          <div class="spec-value" style="color:var(--z-bronze-lt)">400</div>
+          <div class="spec-unit">hp @ 6,400 rpm</div>
+          <div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--z-bronze)"></div></div></div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Torque</div>
+          <div class="spec-value" style="color:var(--z-bronze-lt)">350</div>
+          <div class="spec-unit">lb-ft from 1,600 rpm</div>
+          <div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--z-bronze)"></div></div></div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">0 &ndash; 60 mph</div>
+          <div class="spec-value" style="color:var(--z-bronze-lt)">4.3</div>
+          <div class="spec-unit">seconds (manual)</div>
+          <div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:90%;background:var(--z-bronze)"></div></div></div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Curb weight</div>
+          <div class="spec-value" style="color:var(--z-bronze-lt)">3,536</div>
+          <div class="spec-unit">lbs &middot; heaviest here</div>
+          <div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--z-bronze)"></div></div></div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Engine</div>
+          <div class="spec-value" style="font-size:14px;color:var(--z-bronze-lt)">3.0L V6 TT</div>
+          <div class="spec-unit">twin-turbo &middot; 6,800 rpm redline</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Base price</div>
+          <div class="spec-value" style="font-size:15px;color:var(--z-bronze-lt)">$42,970</div>
+          <div class="spec-unit">Z Sport trim, 6-spd manual</div>
+        </div>
+      </div>
+
+      <div class="trait-list">
+        <div class="trait" style="border-left-color:var(--z-bronze)">
+          <div class="trait-lbl" style="color:var(--z-bronze-lt)">The case for it</div>
+          <p class="trait-txt">220 more horsepower than the Miata at a $15,000 premium. The twin-turbo V6 delivers torque early and broadly &mdash; no commitment to a narrow rev range required. Highway pace, long-distance driving, and relaxed speed are its strengths. Carries genuine Z lineage back to the original 240Z.</p>
+        </div>
+        <div class="trait" style="border-left-color:var(--z-bronze)">
+          <div class="trait-lbl" style="color:var(--z-bronze-lt)">The honest tradeoffs</div>
+          <p class="trait-txt">1,200 lbs heavier than the Miata. Interior quality has been criticized as not reflecting the price &mdash; hard plastics are present throughout the cabin. Fuel economy drops to 18 city / 24 highway. The manual in the Sport trim is the driver's choice; the 9-speed auto in the Performance trim is quicker but less involving.</p>
+        </div>
+      </div>
+
+      <div class="track-block">
+        <div class="track-hdr" style="background:#1a1408;">
+          <span class="track-hdr-lbl" style="color:var(--z-bronze-lt)">Track suitability</span>
+          <div class="track-rating">
+            <div class="pip" style="background:var(--z-bronze-lt)"></div>
+            <div class="pip" style="background:var(--z-bronze-lt)"></div>
+            <div class="pip pip-off" style="background:var(--z-bronze-lt)"></div>
+            <div class="pip pip-off" style="background:var(--z-bronze-lt)"></div>
+            <div class="pip pip-off" style="background:var(--z-bronze-lt)"></div>
+          </div>
+        </div>
+        <div class="track-body">
+          <p class="track-txt">The Z can be tracked, but it asks more of its consumables than the other two. At 3,536 lbs, brake temperatures climb faster under sustained hard use &mdash; pad and fluid upgrades are not optional for regular track days, they're essential. The twin-turbo engine also generates significant heat under track conditions; oil and coolant temperatures need monitoring. The power is genuinely useful on fast, open tracks with long straights, where the Miata and GR86 run out of steam. On tight technical circuits, however, the weight works against it &mdash; transitions are slower and the car demands more from the driver to manage the mass. Trackable by an experienced driver, but it requires more preparation and operating cost per session than either of the lighter alternatives.</p>
+        </div>
+      </div>
+
+      <div class="panel-foot">
+        <span class="foot-note">18 city / 24 hwy mpg &middot; 6-spd manual (Sport)</span>
+        <a class="explore-btn" href="https://en.wikipedia.org/wiki/Nissan_Z_(RZ34)" target="_blank" rel="noopener"
+           style="border:1px solid var(--z-bronze);color:var(--z-bronze-lt);"
+           onmouseover="this.style.background='var(--z-bronze)';this.style.color='var(--cream)'"
+           onmouseout="this.style.background='none';this.style.color='var(--z-bronze-lt)'">
+          Read more &rarr;
+        </a>
+      </div>
+    </div>
+
+    <div class="prog-row">
+      <div class="prog-lbl">Viewed</div>
+      <div class="prog-track">
+        <div class="prog-fill" id="progFill" style="width:33%;background:var(--miata-red)"></div>
+      </div>
+      <div class="prog-pct" id="progPct">1 / 3</div>
+    </div>
+
+  </div>
+  <div class="page-footer">Sports cars worth driving &mdash; 2024&ndash;25 model year</div>
+</div>
+
+<script>
+  const visited = new Set([0]);
+  const colors = ['var(--miata-red)', 'var(--gr86-slate-lt)', 'var(--z-bronze-lt)'];
+
+  function carTab(i) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-selected', 'false');
+    });
+    document.getElementById('p' + i).classList.add('active');
+    const btn = document.querySelector('[data-tab="' + i + '"]');
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    visited.add(i);
+    const pct = Math.round((visited.size / 3) * 100);
+    document.getElementById('progFill').style.width = pct + '%';
+    document.getElementById('progFill').style.background = colors[i];
+    document.getElementById('progPct').textContent = visited.size + ' / 3';
+  }
+
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    btn.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') carTab((i + 1) % 3);
+      if (e.key === 'ArrowLeft') carTab((i + 2) % 3);
+    });
+  });
+</script>
+</body>
+</html>
